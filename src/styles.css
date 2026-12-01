@@ -1780,6 +1780,23 @@ dialog::backdrop {
   border-radius: 7px;
   font-size: 12px;
 }
+.material-name-correction {
+  margin-top: 8px;
+}
+.material-name-correction > .text-button {
+  padding-left: 0;
+  text-align: left;
+}
+.rename-material-panel {
+  padding: 12px;
+  background: #f6f8f1;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+.rename-material-panel p {
+  margin: 0 0 10px;
+  overflow-wrap: anywhere;
+}
 .move-panel {
   padding: 20px;
   background: #f6f8f1;

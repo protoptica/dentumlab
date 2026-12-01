@@ -1709,6 +1709,14 @@ function App() {
           wide
         >
           <InvoiceEditor
+            onRenameMaterial={(m, name) =>
+              void act(async () => {
+                setData(
+                  await api.saveMaterial(data, { ...m, name: name.trim() }),
+                );
+                setNotice("Название карточки материала исправлено");
+              })
+            }
             onAddSupplier={async (name) => {
               const next = await api.addSupplier(data, name, "");
               setData(next);
@@ -2072,6 +2080,7 @@ function InvoiceEditor({
   invoice,
   data,
   onAddSupplier,
+  onRenameMaterial,
   onSave,
   busy,
   disabled,
@@ -2084,6 +2093,7 @@ function InvoiceEditor({
   invoice: Invoice;
   data: Data;
   onAddSupplier: (name: string) => Promise<Supplier>;
+  onRenameMaterial: (m: Material, name: string) => void;
   onSave: (i: Invoice, c: boolean) => void;
   busy: boolean;
   disabled: boolean;
@@ -2099,7 +2109,8 @@ function InvoiceEditor({
       data.suppliers.find((supplier) => supplier.id === invoice.supplier_id)
         ?.name || "",
     ),
-    [addingSupplier, setAddingSupplier] = useState(false);
+    [addingSupplier, setAddingSupplier] = useState(false),
+    [renamingLine, setRenamingLine] = useState<string | null>(null);
   const manualEntry = invoice.version === 0;
   const exactSupplier = data.suppliers.find(
     (supplier) =>
@@ -2363,6 +2374,74 @@ function InvoiceEditor({
                             </option>
                           ))}
                         </select>
+                        {l.material_id &&
+                          l.name.trim() &&
+                          (() => {
+                            const linked = data.materials.find(
+                              (m) => m.id === l.material_id,
+                            );
+                            if (!linked || linked.name.trim() === l.name.trim())
+                              return null;
+                            const count = data.invoices.reduce(
+                              (n, invoice) =>
+                                n +
+                                invoice.lines.filter(
+                                  (line) => line.material_id === linked.id,
+                                ).length,
+                              0,
+                            );
+                            return (
+                              <div className="material-name-correction">
+                                <small>
+                                  Название строки отличается от названия
+                                  карточки.
+                                </small>
+                                <button
+                                  type="button"
+                                  className="text-button"
+                                  disabled={disabled || busy}
+                                  onClick={() => setRenamingLine(l.id)}
+                                >
+                                  Переименовать карточку по этой строке
+                                </button>
+                                {renamingLine === l.id && (
+                                  <div className="rename-material-panel">
+                                    <p>Новое название: «{l.name.trim()}»</p>
+                                    <p className="muted">
+                                      Карточка используется в {count}{" "}
+                                      {pluralize(
+                                        count,
+                                        "строке",
+                                        "строках",
+                                        "строках",
+                                      )}{" "}
+                                      закупок. Названия строк в других счетах
+                                      сохранятся.
+                                    </p>
+                                    <button
+                                      type="button"
+                                      className="secondary"
+                                      disabled={disabled || busy}
+                                      onClick={() => {
+                                        onRenameMaterial(linked, l.name);
+                                        setRenamingLine(null);
+                                      }}
+                                    >
+                                      Сохранить название карточки
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="text-button"
+                                      disabled={busy}
+                                      onClick={() => setRenamingLine(null)}
+                                    >
+                                      Отмена
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
                         <div className="line-meta">
                           <label>
                             Категория
