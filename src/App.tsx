@@ -2499,7 +2499,7 @@ function InvoiceEditor({
                           type="number"
                           min={manualEntry ? "1" : "0.001"}
                           step={manualEntry ? "1" : "0.001"}
-                          value={l.quantity}
+                          value={compactDecimal(l.quantity)}
                           required
                           disabled={disabled}
                           onChange={(e) =>
