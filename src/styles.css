@@ -1151,14 +1151,22 @@ dialog::backdrop {
   background: #1d2d2466;
   backdrop-filter: blur(3px);
 }
+.modal-top {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 4;
+  display: flow-root;
+}
+.modal-top .modal-error {
+  margin-bottom: 16px;
+}
 .modal-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 21px 25px;
   border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
   background: white;
   z-index: 3;
 }

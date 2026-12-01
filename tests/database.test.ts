@@ -30,6 +30,7 @@ test("migrations, RLS, exact money, audit, optimistic locking, queue leases and 
       "014_converted_documents.sql",
       "20261102061156_bulk_flags_and_non_invoices.sql",
       "20261108172155_reuse_exact_materials.sql",
+      "20261201073635_prefer_supplier_material_alias.sql",
     ])
       await db.exec(
         (
@@ -765,6 +766,44 @@ test("migrations, RLS, exact money, audit, optimistic locking, queue leases and 
         )
       ).rows[0].id,
       reusable,
+    );
+    const duplicateMaterial = crypto.randomUUID();
+    await db.query(
+      "insert into material(id,lab_id,name,unit,pack) values($1,$2,'Exact material ','шт.','10 шт.')",
+      [duplicateMaterial, lab],
+    );
+    await assert.rejects(
+      () =>
+        db.query("select reuse_material($1,$2,'Exact material','шт.',10)", [
+          lab,
+          supplier,
+        ]),
+      /Для строки «Exact material» найдено несколько карточек/,
+    );
+    await db.query(
+      "insert into supplier_material_alias(lab_id,supplier_id,material_id,original_name) values($1,$2,$3,'Exact material')",
+      [lab, supplier, reusable],
+    );
+    assert.equal(
+      (
+        await db.query<any>(
+          "select reuse_material($1,$2,'Exact material','шт.',10) id",
+          [lab, supplier],
+        )
+      ).rows[0].id,
+      reusable,
+    );
+    await db.query(
+      "insert into supplier_material_alias(lab_id,supplier_id,material_id,original_name) values($1,$2,$3,'Exact material')",
+      [lab, supplier, duplicateMaterial],
+    );
+    await assert.rejects(
+      () =>
+        db.query("select reuse_material($1,$2,'Exact material','шт.',10)", [
+          lab,
+          supplier,
+        ]),
+      /Выберите материал/,
     );
     await db.exec("set role authenticated");
     await db.query("select set_config('request.jwt.claim.sub',$1,false)", [

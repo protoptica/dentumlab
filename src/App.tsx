@@ -164,19 +164,24 @@ function Modal({
   useEffect(() => {
     ref.current?.showModal();
   }, []);
+  useEffect(() => {
+    if (error) ref.current?.scrollTo({ top: 0, behavior: "instant" });
+  }, [error]);
   return (
     <dialog ref={ref} className={wide ? "wide" : ""} onCancel={close}>
-      <div className="modal-heading">
-        <h2>{title}</h2>
-        <button aria-label="Закрыть" className="icon-button" onClick={close}>
-          <X size={20} />
-        </button>
-      </div>
-      {error && (
-        <div className="modal-error" role="alert">
-          {error}
+      <div className="modal-top">
+        <div className="modal-heading">
+          <h2>{title}</h2>
+          <button aria-label="Закрыть" className="icon-button" onClick={close}>
+            <X size={20} />
+          </button>
         </div>
-      )}
+        {error && (
+          <div className="modal-error" role="alert">
+            {error}
+          </div>
+        )}
+      </div>
       {children}
     </dialog>
   );
@@ -1020,12 +1025,7 @@ function App() {
                       <strong>{money(sum)}</strong>
                       <small>
                         {confirmed.length}{" "}
-                        {pluralize(
-                          confirmed.length,
-                          "счёт",
-                          "счёта",
-                          "счетов",
-                        )}{" "}
+                        {pluralize(confirmed.length, "счёт", "счёта", "счетов")}{" "}
                         за период
                       </small>
                     </section>
@@ -2219,7 +2219,11 @@ function InvoiceEditor({
             />
             <datalist id={`suppliers-${i.id}`}>
               {data.suppliers.map((s) => (
-                <option key={s.id} value={s.name} label={s.inn ? `ИНН ${s.inn}` : undefined} />
+                <option
+                  key={s.id}
+                  value={s.name}
+                  label={s.inn ? `ИНН ${s.inn}` : undefined}
+                />
               ))}
             </datalist>
             {supplierQuery.trim() && !exactSupplier && (
