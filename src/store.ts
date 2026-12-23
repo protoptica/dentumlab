@@ -8,6 +8,7 @@ import {
   validateInvoice,
 } from "./domain";
 import { demoData } from "./demo";
+import { optionalCache } from "./browser-cache";
 const url = import.meta.env.VITE_SUPABASE_URL,
   key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 export const supabase = url && key ? createClient(url, key) : null;
@@ -26,6 +27,14 @@ function database(): Promise<IDBDatabase> {
   });
 }
 export async function cache(
+  data?: Data,
+  remove = false,
+): Promise<Data | undefined> {
+  // Demo storage is the only copy; preserve its errors instead of hiding them.
+  if (!supabase) return browserCache(data, remove);
+  return optionalCache(() => browserCache(data, remove));
+}
+async function browserCache(
   data?: Data,
   remove = false,
 ): Promise<Data | undefined> {
@@ -104,7 +113,7 @@ export async function load(): Promise<Data> {
   const { data, error } = await supabase.rpc("app_snapshot", { p_lab: labId });
   if (error) throw error;
   if (scope !== cacheKey) throw Error("Сессия изменена");
-  await cache(data);
+  void cache(data);
   return data;
 }
 export async function demoReset(withExamples: boolean) {
