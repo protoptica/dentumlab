@@ -8,15 +8,23 @@ Deno.serve(async (req) => {
     const { db, user } = await userClient(req);
     const { data: membership } = await db
       .from("lab_member")
-      .select("lab_id,role")
+      .select("lab_id,role,is_developer")
       .eq("user_id", user.id)
-      .eq("role", "admin")
       .maybeSingle();
     const owner = Deno.env.get("OWNER_USER_ID");
     const b = await req.json();
     if (b.action === "capabilities")
-      return json({ can_manage: !!membership && !!owner && user.id === owner });
-    if (!membership || !owner || user.id !== owner)
+      return json({
+        can_manage:
+          membership?.role === "admin" && !!owner && user.id === owner,
+        is_developer: membership?.is_developer === true,
+      });
+    if (
+      !membership ||
+      membership.role !== "admin" ||
+      !owner ||
+      user.id !== owner
+    )
       return json(
         { error: "Управление аккаунтами доступно владельцу лаборатории" },
         403,
@@ -37,7 +45,7 @@ Deno.serve(async (req) => {
     if (b.action === "list") {
       const { data: members, error } = await db
         .from("lab_member")
-        .select("user_id,role")
+        .select("user_id,role,is_developer")
         .eq("lab_id", membership.lab_id);
       if (error) throw Error("Не удалось загрузить пользователей");
       const users = await Promise.all(
@@ -48,6 +56,7 @@ Deno.serve(async (req) => {
             id: m.user_id,
             email: data.user.email,
             role: m.role,
+            is_developer: m.is_developer,
             owner: m.user_id === owner,
           };
         }),
@@ -107,9 +116,9 @@ Deno.serve(async (req) => {
         audit_recorded: auditRecorded,
       });
     }
-    if (!["role", "remove", "password"].includes(b.action))
+    if (!["role", "remove", "password", "developer"].includes(b.action))
       return json({ error: "Неизвестное действие" }, 400);
-    if (b.user_id === owner)
+    if (b.user_id === owner && b.action !== "developer")
       return json(
         {
           error:
@@ -125,7 +134,19 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (!target)
       return json({ error: "Пользователь не найден в лаборатории" }, 404);
-    if (b.action === "role") {
+    if (b.action === "developer") {
+      if (typeof b.is_developer !== "boolean")
+        return json({ error: "Некорректная роль" }, 400);
+      const { error } = await db
+        .from("lab_member")
+        .update({ is_developer: b.is_developer })
+        .eq("lab_id", membership.lab_id)
+        .eq("user_id", b.user_id);
+      if (error) throw Error("Не удалось изменить доступ разработчика");
+      await audit("Изменён доступ разработчика", b.user_id, {
+        is_developer: b.is_developer,
+      });
+    } else if (b.action === "role") {
       if (!["admin", "editor"].includes(b.role))
         return json({ error: "Некорректная роль" }, 400);
       const { error } = await db

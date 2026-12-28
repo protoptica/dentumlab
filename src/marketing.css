@@ -1,0 +1,426 @@
+.marketing {
+  font-size: 1rem;
+  color: #283d37;
+}
+.mk-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.mk-heading h1 {
+  font-size: 2rem;
+  margin: 0;
+}
+.mk-heading p {
+  color: #53675d;
+  margin: 8px 0 0;
+}
+.mk-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.mk-layout {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 22px;
+}
+.mk-directions {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-self: start;
+}
+.mk-directions a {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 6px;
+  color: #455c4f;
+}
+.mk-directions a.active {
+  background: #e5eee7;
+  font-weight: 600;
+}
+.mk-directions small {
+  font-size: 0.85rem;
+}
+.mk-content {
+  min-width: 0;
+}
+.mk-tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid #dce4dd;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+.mk-tabs button {
+  padding: 9px 12px;
+  border-radius: 6px;
+}
+.mk-tabs button.active {
+  background: #e5eee7;
+  color: #214d3d;
+}
+.mk-filters {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.mk-filters input {
+  flex: 1;
+  min-width: 120px;
+}
+.mk-filters select {
+  max-width: 180px;
+}
+.mk-direction {
+  border: 1px solid #dce4dd;
+  border-radius: 8px;
+  background: #fff;
+  margin-bottom: 14px;
+  overflow: clip;
+}
+.mk-direction > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  cursor: pointer;
+}
+.mk-direction h2 {
+  font-size: 1.2rem;
+  margin: 0;
+}
+.mk-direction > summary span,
+.mk-project > summary span {
+  color: #53675d;
+  font-size: 0.9rem;
+}
+.mk-direction[open] > summary {
+  border-bottom: 1px solid #dce4dd;
+}
+.mk-project {
+  margin: 0 16px;
+}
+.mk-project > summary {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 0;
+  font-weight: 550;
+  gap: 10px;
+}
+.mk-project + .mk-project {
+  border-top: 1px solid #e6eae5;
+}
+.mk-row {
+  display: grid;
+  grid-template-columns: 24px minmax(120px, 1fr) 100px 100px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #edf0eb;
+}
+.mk-check {
+  appearance: auto !important;
+  width: 19px !important;
+  height: 19px !important;
+  accent-color: #245849;
+  cursor: pointer;
+  padding: 0 !important;
+  margin: 0 !important;
+  flex-shrink: 0;
+}
+.mk-task-title {
+  padding: 0;
+  text-align: left;
+  justify-content: flex-start;
+  display: block;
+  font-weight: 450;
+  line-height: 1.5;
+  border: 0;
+  background: transparent;
+}
+.mk-task-title small {
+  display: block;
+  color: #53675d;
+  font-size: 0.8rem;
+  margin-bottom: 3px;
+}
+.mk-task-title:hover {
+  color: #126140;
+}
+.mk-assignees {
+  font-size: 0.85rem;
+  color: #53675d;
+  overflow-wrap: anywhere;
+}
+.mk-status {
+  padding: 4px 7px;
+  background: #eff2ed;
+  color: #45574b;
+  font-size: 0.8rem;
+  border-radius: 5px;
+  line-height: 1.4;
+  width: fit-content;
+}
+.mk-status.done {
+  background: #e2eee3;
+  color: #255335;
+}
+.mk-status.active {
+  background: #e3edf8;
+  color: #284d72;
+}
+.mk-status.waiting {
+  background: #f6edda;
+  color: #71501f;
+}
+.mk-status.review {
+  background: #ede6f5;
+  color: #694187;
+}
+.mk-board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 260px;
+  gap: 14px;
+  overflow: auto;
+  align-items: start;
+  padding-bottom: 16px;
+}
+.mk-lane {
+  background: #edf2ed;
+  border-radius: 8px;
+  min-height: 180px;
+  padding: 12px;
+}
+.mk-lane h3 {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1rem;
+  margin: 0 0 14px;
+}
+.mk-card {
+  border: 1px solid #dce4dd;
+  border-radius: 7px;
+  background: white;
+  padding: 13px;
+  margin-bottom: 10px;
+  cursor: grab;
+}
+.mk-card > small {
+  font-size: 0.8rem;
+  color: #53675d;
+  display: block;
+  margin-bottom: 12px;
+}
+.mk-card > div {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+}
+.mk-card footer {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: #53675d;
+  gap: 10px;
+  margin-top: 12px;
+}
+.mk-card footer span {
+  text-align: right;
+}
+.mk-empty {
+  padding: 45px;
+  text-align: center;
+  border: 1px solid #dce4dd;
+  background: #fff;
+  border-radius: 8px;
+  color: #53675d;
+}
+.mk-dialog {
+  padding: 24px;
+  width: min(760px, calc(100vw - 24px));
+  max-height: 88vh;
+  overflow: auto;
+}
+.mk-dialog h2 {
+  font-size: 1.5rem;
+  margin: 0;
+}
+.mk-dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.mk-dialog label {
+  display: block;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.mk-dialog input,
+.mk-dialog select,
+.mk-dialog textarea {
+  display: block;
+  margin-top: 5px;
+  width: 100%;
+}
+.mk-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.mk-attachments,
+.mk-history,
+.mk-developer,
+.workspace-comments {
+  margin-top: 24px;
+  border-top: 1px solid #dce4dd;
+  padding-top: 18px;
+}
+.mk-attachments h3,
+.mk-history h3,
+.workspace-comments h3 {
+  margin: 0 0 14px;
+  font-size: 1.1rem;
+}
+.mk-attachments a,
+.mk-attachments button {
+  overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+}
+.mk-attachments form {
+  margin-top: 15px;
+}
+.mk-upload {
+  margin-top: 12px;
+}
+.mk-history p {
+  font-size: 0.95rem;
+  display: flex;
+  gap: 14px;
+  line-height: 1.6;
+}
+.mk-history time {
+  color: #53675d;
+  white-space: nowrap;
+}
+.workspace-comments article {
+  padding: 12px 0;
+  border-bottom: 1px solid #e6eae5;
+}
+.workspace-comments article p,
+.mk-developer article p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.workspace-comments small,
+.mk-developer small {
+  color: #53675d;
+}
+.workspace-comments form {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+  margin-top: 14px;
+}
+.workspace-comments textarea {
+  width: 100%;
+}
+.developer-role {
+  display: flex !important;
+  align-items: center;
+  gap: 7px;
+}
+.developer-role input {
+  width: 17px !important;
+  height: 17px;
+  appearance: auto;
+}
+.developer-panel {
+  margin-top: 24px;
+}
+.marketing ~ .page-footer {
+  display: none;
+}
+@media (max-width: 1200px) {
+  .mk-layout {
+    grid-template-columns: 160px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .mk-row {
+    grid-template-columns: 22px minmax(100px, 1fr) 95px;
+  }
+  .mk-assignees {
+    display: none;
+  }
+  .mk-filters {
+    flex-wrap: wrap;
+  }
+  .mk-filters input {
+    flex-basis: 100%;
+  }
+  .mk-filters select {
+    flex: 1;
+    max-width: none;
+  }
+}
+@media (max-width: 760px) {
+  .mk-layout {
+    display: block;
+  }
+  .mk-directions {
+    flex-direction: row;
+    overflow: auto;
+    margin-bottom: 18px;
+  }
+  .mk-directions a {
+    white-space: nowrap;
+    background: #fff;
+    border: 1px solid #dce4dd;
+  }
+  .mk-heading {
+    display: block;
+  }
+  .mk-actions {
+    margin-top: 18px;
+  }
+  .mk-fields {
+    grid-template-columns: 1fr;
+  }
+  .mk-row {
+    grid-template-columns: 22px minmax(100px, 1fr);
+  }
+  .mk-status {
+    grid-column: 2;
+  }
+  .mk-project {
+    margin: 0 12px;
+  }
+  .mk-heading h1 {
+    font-size: 1.7rem;
+  }
+  .mk-dialog {
+    padding: 18px;
+  }
+  .mk-tabs button {
+    font-size: 0.95rem;
+    padding: 8px;
+  }
+  .mk-board {
+    grid-auto-columns: 250px;
+  }
+}

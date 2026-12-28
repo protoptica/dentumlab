@@ -39,15 +39,15 @@ async function createAccount(
           },
         };
       return {
-        select: () => ({
-          eq: () => ({
-            eq: () => ({
-              maybeSingle: async () => ({
-                data: { lab_id: "lab", role: "admin" },
-              }),
+        select: () => {
+          const query = {
+            eq: (..._args: unknown[]) => query,
+            maybeSingle: async () => ({
+              data: { lab_id: "lab", role: "admin", is_developer: false },
             }),
-          }),
-        }),
+          };
+          return query;
+        },
         insert: async () => ({ error: options.memberError }),
       };
     },
