@@ -72,9 +72,69 @@
   gap: 10px;
   margin-bottom: 20px;
 }
-.mk-filters input {
+.mk-filters input[type="search"] {
   flex: 1;
   min-width: 120px;
+}
+.mk-status-filter {
+  position: relative;
+  min-width: 180px;
+}
+.mk-status-filter > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+  padding: 11px 12px;
+  border: 1px solid #dce4dd;
+  border-radius: 6px;
+  background: #fff;
+}
+.mk-status-filter > summary::-webkit-details-marker {
+  display: none;
+}
+.mk-status-filter > summary:focus-visible {
+  outline: 2px solid #245849;
+  outline-offset: 2px;
+}
+.mk-status-options {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 2;
+  min-width: 220px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid #dce4dd;
+  border-radius: 6px;
+}
+.mk-status-options label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  cursor: pointer;
+}
+.mk-status-options label:hover {
+  background: #edf2ed;
+}
+.mk-status-options button {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 10px 8px;
+  color: #245849;
+}
+.mk-hide-completed {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  cursor: pointer;
+  margin: -4px 0 20px;
 }
 .mk-filters select {
   max-width: 180px;
@@ -370,12 +430,16 @@
   .mk-filters {
     flex-wrap: wrap;
   }
-  .mk-filters input {
+  .mk-filters input[type="search"] {
     flex-basis: 100%;
   }
   .mk-filters select {
     flex: 1;
     max-width: none;
+  }
+  .mk-status-filter {
+    flex: 1;
+    min-width: 150px;
   }
 }
 @media (max-width: 760px) {
