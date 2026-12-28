@@ -338,6 +338,42 @@
   grid-template-columns: 1fr 1fr;
   gap: 14px;
 }
+.mk-due-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mk-dialog .mk-due-control > input[type="text"] {
+  flex: 1;
+  min-width: 0;
+}
+.mk-dialog .mk-calendar-native {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  padding: 0;
+  pointer-events: none;
+}
+.mk-dialog .mk-calendar-fallback {
+  position: static;
+  width: 160px;
+  height: auto;
+  opacity: 1;
+  pointer-events: auto;
+}
+.mk-calendar-button {
+  margin-top: 5px;
+  min-height: 42px;
+  flex-shrink: 0;
+}
+.mk-save-message {
+  margin: 0;
+  color: #245849;
+}
 .mk-attachments,
 .mk-history,
 .mk-developer,

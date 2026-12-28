@@ -5,12 +5,24 @@ import { PGlite } from "@electric-sql/pglite";
 import {
   completionChange,
   marketingRoute,
+  marketingDueDate,
+  marketingDueLabel,
   type MarketingTask,
 } from "../src/marketing-domain.ts";
 const lab = "11111111-1111-1111-1111-111111111111",
   dev = "22222222-2222-2222-2222-222222222222",
   editor = "33333333-3333-3333-3333-333333333333",
   outsider = "44444444-4444-4444-4444-444444444444";
+test("deadline accepts calendar and Russian manual dates and rejects impossible dates", () => {
+  assert.equal(marketingDueDate("2027-01-15"), "2027-01-15");
+  assert.equal(marketingDueDate("15.01.2027"), "2027-01-15");
+  assert.equal(marketingDueDate("15 01 27"), "2027-01-15");
+  assert.equal(marketingDueDate("29.02.2028"), "2028-02-29");
+  assert.equal(marketingDueLabel("2027-01-15"), "15.01.2027");
+  assert.equal(marketingDueDate(""), null);
+  for (const date of ["31.02.2027", "29.02.2027", "2027-02-30", "15.13.2027"])
+    assert.throws(() => marketingDueDate(date), /ДД.ММ.ГГГГ/);
+});
 test("checkbox restores previous status and nested routes stay inside marketing", () => {
   const t = { status: "waiting", last_open_status: "todo" } as MarketingTask;
   const done = { ...t, ...completionChange(t, true) } as MarketingTask;
@@ -106,6 +118,25 @@ test("marketing permissions, hidden sources/comments, completion concurrency and
           ]),
         /до двух/,
       );
+    result = (
+      await db.query<any>("select marketing_save_task($1,$2,3,$3) task", [
+        lab,
+        "M-001",
+        JSON.stringify({
+          title: "Новое название",
+          description: "Новое описание",
+          due: "2027-01-15",
+          parent_id: "seo",
+          status: "active",
+          assignees: ["b", "c"],
+        }),
+      ])
+    ).rows[0].task;
+    assert.equal(result.title, "Новое название");
+    assert.equal(result.description, "Новое описание");
+    assert.equal(result.due, "2027-01-15");
+    assert.equal(result.status, "active");
+    assert.deepEqual(result.assignees, ["b", "c"]);
     assert.equal(
       JSON.stringify(
         (await db.query<any>("select marketing_snapshot($1) data", [lab])).rows,

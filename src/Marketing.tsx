@@ -6,6 +6,7 @@ import {
   Paperclip,
   ExternalLink,
   ChevronDown,
+  CalendarDays,
 } from "lucide-react";
 import { isDeveloper, isDemo } from "./store";
 import {
@@ -14,6 +15,8 @@ import {
   marketingStatuses,
   MarketingTask,
   MarketingStatus,
+  marketingDueDate,
+  marketingDueLabel,
 } from "./marketing-domain";
 import * as api from "./marketing-store";
 import WorkspaceComments from "./WorkspaceComments";
@@ -92,6 +95,7 @@ export default function Marketing() {
   const [data, setData] = useState(emptyMarketing),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
+    [savedMessage, setSavedMessage] = useState(""),
     [busy, setBusy] = useState(false),
     [search, setSearch] = useState(""),
     [filter, setFilter] = useState<MarketingStatus[]>([]),
@@ -104,6 +108,8 @@ export default function Marketing() {
     [files, setFiles] = useState<any[]>([]),
     [link, setLink] = useState("");
   const dialog = useRef<HTMLDialogElement>(null),
+    titleInput = useRef<HTMLInputElement>(null),
+    calendar = useRef<HTMLInputElement>(null),
     mounted = useRef(true);
   const reload = async () => {
     setLoading(true);
@@ -139,8 +145,10 @@ export default function Marketing() {
     setSources(null);
     setFiles([]);
     setLink("");
+    setSavedMessage("");
     if (draft) {
       dialog.current?.showModal();
+      titleInput.current?.focus();
       if (draft.version > 0) {
         let active = true;
         void api
@@ -566,7 +574,7 @@ export default function Marketing() {
           }}
         >
           <div className="modal-heading">
-            <h2>{draft.version ? draft.title : "Новая задача"}</h2>
+            <h2>{draft.version ? `Задача ${draft.id}` : "Новая задача"}</h2>
             <button
               className="icon-button"
               onClick={close}
@@ -581,6 +589,7 @@ export default function Marketing() {
             </p>
           )}
           <form
+            onChange={() => setSavedMessage("")}
             onSubmit={(e) => {
               e.preventDefault();
               void act(async () => {
@@ -588,17 +597,20 @@ export default function Marketing() {
                   title: draft.title,
                   description: draft.description,
                   parent_id: draft.parent_id,
-                  due: draft.due,
+                  due: marketingDueDate(draft.due),
                   assignees: draft.assignees,
                   status: draft.status,
                 });
+                setSavedMessage("Изменения сохранены");
                 if (!draft.version) close();
               });
             }}
           >
             <label>
-              Задача
+              Название задачи
               <input
+                ref={titleInput}
+                type="text"
                 value={draft.title}
                 required
                 maxLength={500}
@@ -666,17 +678,55 @@ export default function Marketing() {
                 </label>
               ))}
             </div>
-            <label>
-              Срок
-              <input
-                type="text"
-                placeholder="ГГГГ-ММ-ДД"
-                value={draft.due || ""}
-                onChange={(e) =>
-                  setDraft({ ...draft, due: e.target.value || null })
-                }
-              />
-            </label>
+            <div className="mk-due-field">
+              <label htmlFor="marketing-due">Срок</label>
+              <div className="mk-due-control">
+                <input
+                  id="marketing-due"
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="ДД.ММ.ГГГГ"
+                  value={marketingDueLabel(draft.due)}
+                  onChange={(e) =>
+                    setDraft({ ...draft, due: e.target.value || null })
+                  }
+                />
+                <input
+                  ref={calendar}
+                  type="date"
+                  lang="ru"
+                  tabIndex={-1}
+                  aria-label="Дата в календаре"
+                  className="mk-calendar-native"
+                  onChange={(e) =>
+                    setDraft({ ...draft, due: e.target.value || null })
+                  }
+                />
+                <button
+                  className="secondary mk-calendar-button"
+                  type="button"
+                  aria-label="Выбрать срок в календаре"
+                  title="Выбрать срок в календаре"
+                  onClick={() => {
+                    const input = calendar.current;
+                    if (!input) return;
+                    try {
+                      input.value = marketingDueDate(draft.due) || "";
+                    } catch {
+                      input.value = "";
+                    }
+                    if (typeof input.showPicker === "function")
+                      input.showPicker();
+                    else {
+                      input.classList.add("mk-calendar-fallback");
+                      input.focus();
+                    }
+                  }}
+                >
+                  <CalendarDays size={20} />
+                </button>
+              </div>
+            </div>
             <label>
               Описание
               <textarea
@@ -689,8 +739,13 @@ export default function Marketing() {
               />
             </label>
             <button className="primary" disabled={busy || !navigator.onLine}>
-              Сохранить задачу
+              {busy ? "Сохранение…" : "Сохранить задачу"}
             </button>
+            {savedMessage && (
+              <p className="mk-save-message" role="status">
+                {savedMessage}
+              </p>
+            )}
           </form>
           {draft.version > 0 && (
             <>
