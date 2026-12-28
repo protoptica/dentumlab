@@ -8,6 +8,28 @@ export const marketingStatuses = {
   cancelled: "Снято",
 };
 export type MarketingStatus = keyof typeof marketingStatuses;
+export function marketingDueDate(value: string | null): string | null {
+  if (!value?.trim()) return null;
+  const text = value.trim();
+  const manual = text.match(/^(\d{2})[. /](\d{2})[. /](\d{4}|\d{2})$/);
+  const iso = manual
+    ? `${manual[3].length === 2 ? "20" + manual[3] : manual[3]}-${manual[2]}-${manual[1]}`
+    : text;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+    const parsed = new Date(iso + "T00:00:00Z");
+    if (
+      !Number.isNaN(parsed.getTime()) &&
+      parsed.toISOString().slice(0, 10) === iso
+    )
+      return iso;
+  }
+  throw Error(
+    "Укажите срок в формате ДД.ММ.ГГГГ или выберите дату в календаре",
+  );
+}
+export function marketingDueLabel(value: string | null): string {
+  return value?.replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3.$2.$1") || "";
+}
 export type MarketingTask = {
   id: string;
   title: string;
