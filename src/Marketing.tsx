@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Plus, RefreshCw, X, Paperclip, ExternalLink } from "lucide-react";
+import {
+  Plus,
+  RefreshCw,
+  X,
+  Paperclip,
+  ExternalLink,
+  ChevronDown,
+} from "lucide-react";
 import { isDeveloper, isDemo } from "./store";
 import {
   emptyMarketing,
@@ -16,13 +23,79 @@ const date = (s: string) =>
 function go(path = "") {
   location.hash = "/marketing" + (path ? "/" + path : "");
 }
+function StatusFilter({
+  value,
+  onChange,
+}: {
+  value: MarketingStatus[];
+  onChange: (statuses: MarketingStatus[]) => void;
+}) {
+  const menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const dismiss = (event: PointerEvent) => {
+      if (event.target instanceof Node && !menu.current?.contains(event.target))
+        menu.current?.removeAttribute("open");
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && menu.current?.open) {
+        menu.current.removeAttribute("open");
+        menu.current.querySelector("summary")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, []);
+  return (
+    <details className="mk-status-filter" ref={menu}>
+      <summary aria-label="Статусы задач">
+        <span>{value.length ? `Статусы: ${value.length}` : "Все статусы"}</span>
+        <ChevronDown size={16} aria-hidden="true" />
+      </summary>
+      <div
+        className="mk-status-options"
+        role="group"
+        aria-label="Выбор статусов"
+      >
+        <button
+          type="button"
+          onClick={() => onChange([])}
+          disabled={!value.length}
+        >
+          Все статусы
+        </button>
+        {Object.entries(marketingStatuses).map(([id, name]) => (
+          <label key={id}>
+            <input
+              className="mk-check"
+              type="checkbox"
+              checked={value.includes(id as MarketingStatus)}
+              onChange={(e) =>
+                onChange(
+                  e.target.checked
+                    ? [...value, id as MarketingStatus]
+                    : value.filter((status) => status !== id),
+                )
+              }
+            />
+            {name}
+          </label>
+        ))}
+      </div>
+    </details>
+  );
+}
 export default function Marketing() {
   const [data, setData] = useState(emptyMarketing),
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [search, setSearch] = useState(""),
-    [filter, setFilter] = useState(""),
+    [filter, setFilter] = useState<MarketingStatus[]>([]),
+    [hideCompleted, setHideCompleted] = useState(false),
     [person, setPerson] = useState(""),
     [view, setView] = useState("tree"),
     [route, setRoute] = useState(() => marketingRoute(location.hash)),
@@ -128,7 +201,8 @@ export default function Marketing() {
     (t) =>
       (!route.direction ||
         projectById[t.parent_id]?.parent_id === route.direction) &&
-      (!filter || t.status === filter) &&
+      (!filter.length || filter.includes(t.status)) &&
+      (!hideCompleted || view === "completed" || t.status !== "done") &&
       (!person || t.assignees.includes(person)) &&
       (view !== "completed" || t.status === "done") &&
       (!search ||
@@ -333,18 +407,7 @@ export default function Marketing() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
-            <select
-              aria-label="Статус задач"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value)}
-            >
-              <option value="">Все статусы</option>
-              {Object.entries(marketingStatuses).map(([id, name]) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
+            <StatusFilter value={filter} onChange={setFilter} />
             <select
               aria-label="Исполнитель задач"
               value={person}
@@ -358,6 +421,17 @@ export default function Marketing() {
               ))}
             </select>
           </div>
+          {view !== "completed" && (
+            <label className="mk-hide-completed">
+              <input
+                className="mk-check"
+                type="checkbox"
+                checked={hideCompleted}
+                onChange={(e) => setHideCompleted(e.target.checked)}
+              />
+              Скрыть выполненные
+            </label>
+          )}
           {loading && !data.tasks.length ? (
             <p role="status">Загрузка задач…</p>
           ) : !list.length ? (
@@ -366,56 +440,63 @@ export default function Marketing() {
             </div>
           ) : view === "board" ? (
             <div className="mk-board">
-              {Object.entries(marketingStatuses).map(([status, label]) => (
-                <section
-                  className="mk-lane"
-                  key={status}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    const t = data.tasks.find(
-                      (t) => t.id === e.dataTransfer.getData("text/plain"),
-                    );
-                    if (t) void act(() => change(t, { status }));
-                  }}
-                >
-                  <h3>
-                    {label}{" "}
-                    <small>
-                      {list.filter((t) => t.status === status).length}
-                    </small>
-                  </h3>
-                  {list
-                    .filter((t) => t.status === status)
-                    .map((t) => (
-                      <article
-                        className="mk-card"
-                        key={t.id}
-                        draggable={!busy}
-                        onDragStart={(e) =>
-                          e.dataTransfer.setData("text/plain", t.id)
-                        }
-                      >
-                        <small>{path(t)}</small>
-                        <div>
-                          {checkbox(t)}
-                          <button
-                            className="mk-task-title"
-                            onClick={() =>
-                              go("task/" + encodeURIComponent(t.id))
-                            }
-                          >
-                            {t.title}
-                          </button>
-                        </div>
-                        <footer>
-                          {t.id}
-                          <span>{names(t)}</span>
-                        </footer>
-                      </article>
-                    ))}
-                </section>
-              ))}
+              {Object.entries(marketingStatuses)
+                .filter(
+                  ([status]) =>
+                    (!filter.length ||
+                      filter.includes(status as MarketingStatus)) &&
+                    (!hideCompleted || status !== "done"),
+                )
+                .map(([status, label]) => (
+                  <section
+                    className="mk-lane"
+                    key={status}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const t = data.tasks.find(
+                        (t) => t.id === e.dataTransfer.getData("text/plain"),
+                      );
+                      if (t) void act(() => change(t, { status }));
+                    }}
+                  >
+                    <h3>
+                      {label}{" "}
+                      <small>
+                        {list.filter((t) => t.status === status).length}
+                      </small>
+                    </h3>
+                    {list
+                      .filter((t) => t.status === status)
+                      .map((t) => (
+                        <article
+                          className="mk-card"
+                          key={t.id}
+                          draggable={!busy}
+                          onDragStart={(e) =>
+                            e.dataTransfer.setData("text/plain", t.id)
+                          }
+                        >
+                          <small>{path(t)}</small>
+                          <div>
+                            {checkbox(t)}
+                            <button
+                              className="mk-task-title"
+                              onClick={() =>
+                                go("task/" + encodeURIComponent(t.id))
+                              }
+                            >
+                              {t.title}
+                            </button>
+                          </div>
+                          <footer>
+                            {t.id}
+                            <span>{names(t)}</span>
+                          </footer>
+                        </article>
+                      ))}
+                  </section>
+                ))}
             </div>
           ) : (
             data.directions.map((d, di) => {
