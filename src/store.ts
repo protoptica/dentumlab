@@ -14,6 +14,8 @@ const url = import.meta.env.VITE_SUPABASE_URL,
 export const supabase = url && key ? createClient(url, key) : null;
 export const isDemo = !supabase;
 export let canDeleteMaterials = false;
+export let isDeveloper = false;
+export const currentLabId = () => labId;
 let cacheKey = "demo",
   labId = "";
 let cacheEpoch = 0;
@@ -69,6 +71,7 @@ async function browserCache(
 }
 export async function clearSessionCache() {
   canDeleteMaterials = false;
+  isDeveloper = false;
   cacheEpoch++;
   const user = cacheKey.split(":")[0];
   localStorage.removeItem(identityKey(user));
@@ -93,7 +96,7 @@ export async function initialize(session: Session | null) {
   }
   const { data, error } = await supabase
     .from("lab_member")
-    .select("lab_id,role")
+    .select("lab_id,role,is_developer")
     .eq("user_id", session!.user.id)
     .limit(1)
     .maybeSingle();
@@ -104,6 +107,7 @@ export async function initialize(session: Session | null) {
     );
   labId = data.lab_id;
   canDeleteMaterials = data.role === "admin";
+  isDeveloper = data.is_developer === true;
   localStorage.setItem(identityKey(session!.user.id), labId);
   cacheKey = `${session!.user.id}:${labId}`;
 }

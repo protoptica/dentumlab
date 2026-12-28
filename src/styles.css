@@ -1891,3 +1891,116 @@ dialog::backdrop {
   padding: 16px 24px;
   border-bottom: 1px solid var(--border);
 }
+
+.marketing-main-nav {
+  margin-top: 20px;
+  border-top: 1px solid #e6eae5;
+  padding-top: 18px;
+}
+.marketing-main-nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 7px;
+}
+.marketing-main-nav a.active {
+  background: #e5eee7;
+  color: #245849;
+}
+.developer-panel {
+  margin-top: 24px;
+  padding: 18px;
+  border: 1px solid #dce4dd;
+  border-radius: 8px;
+  background: white;
+}
+.developer-panel summary {
+  cursor: pointer;
+}
+.workspace-comments {
+  margin-top: 18px;
+}
+.workspace-comments article {
+  border-bottom: 1px solid #e6eae5;
+  padding: 12px 0;
+}
+.workspace-comments article p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+}
+.workspace-comments small {
+  color: #53675d;
+}
+.workspace-comments form {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 10px;
+  margin-top: 14px;
+}
+.workspace-comments textarea {
+  width: 100%;
+}
+.developer-role {
+  display: flex !important;
+  align-items: center;
+  gap: 7px;
+}
+.developer-role input {
+  width: 17px !important;
+  height: 17px;
+  appearance: auto;
+}
+@media (max-width: 640px) {
+  .sidebar > nav:not(.marketing-main-nav) {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+  }
+  .sidebar > .marketing-main-nav {
+    flex: 0 0 64px;
+    width: 64px;
+    margin: 0 !important;
+    padding: 0;
+    border-top: 0;
+  }
+  .marketing-main-nav a {
+    height: 66px;
+    padding: 8px 2px;
+    gap: 5px;
+  }
+  .marketing-main-nav a > span {
+    font-size: 8px;
+  }
+}
+@media (min-width: 641px) {
+  .sidebar {
+    overflow-y: auto;
+  }
+  .marketing-main-nav {
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 10px;
+    flex-shrink: 0;
+  }
+}
+@media (min-width: 641px) and (max-height: 850px) {
+  .sidebar {
+    padding-top: 20px;
+  }
+  .sidebar .workspace {
+    margin: 20px 0;
+  }
+  .sidebar .nav-label {
+    margin-bottom: 8px;
+  }
+  .sidebar .storage-note {
+    padding: 12px 13px;
+  }
+  .sidebar .user {
+    margin-top: 12px;
+    padding: 12px 19px;
+  }
+}

@@ -1,6 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "./store";
-type Member = { id: string; email: string; role: string; owner: boolean };
+type Member = {
+  id: string;
+  email: string;
+  role: string;
+  owner: boolean;
+  is_developer: boolean;
+};
 export default function AccountSettings() {
   const [members, setMembers] = useState<Member[]>([]),
     [owner, setOwner] = useState(false),
@@ -139,6 +145,25 @@ export default function AccountSettings() {
             {members.map((m) => (
               <div key={m.id} className="account-row">
                 <strong>{m.email}</strong>
+                <label className="developer-role">
+                  <input
+                    type="checkbox"
+                    checked={!!m.is_developer}
+                    disabled={busy}
+                    onChange={(e) =>
+                      void act(async () => {
+                        await call({
+                          action: "developer",
+                          user_id: m.id,
+                          is_developer: e.target.checked,
+                        });
+                        await refresh();
+                        setMessage("Доступ разработчика изменён");
+                      })
+                    }
+                  />
+                  Разработчик
+                </label>
                 {m.owner ? (
                   <span>Владелец · полный доступ</span>
                 ) : (

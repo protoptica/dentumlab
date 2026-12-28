@@ -1,3 +1,4 @@
+import WorkspaceComments from "./WorkspaceComments";
 import AuditDetails from "./AuditDetails";
 import CategorySelect from "./CategorySelect";
 import { matchingMaterials } from "./material-matching";
@@ -6,7 +7,7 @@ import UserGuide from "./UserGuide";
 import { applyDiscount, prepareDiscount, basePrice } from "./discount";
 import { loginError } from "./auth-errors";
 import AccountSettings from "./AccountSettings";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, lazy, Suspense } from "react";
 import { Session } from "@supabase/supabase-js";
 import {
   LayoutDashboard,
@@ -36,6 +37,7 @@ import {
   ExternalLink,
   Leaf,
   BookOpen,
+  ListTodo,
 } from "lucide-react";
 import {
   Data,
@@ -55,6 +57,7 @@ import {
   csv,
 } from "./domain";
 import * as api from "./store";
+const Marketing = lazy(() => import("./Marketing"));
 type Page =
   | "overview"
   | "invoices"
@@ -62,7 +65,8 @@ type Page =
   | "suppliers"
   | "review"
   | "settings"
-  | "guide";
+  | "guide"
+  | "marketing";
 const pages: { id: Page; label: string; icon: typeof Boxes }[] = [
   { id: "overview", label: "Обзор", icon: LayoutDashboard },
   { id: "invoices", label: "Счета", icon: ReceiptText },
@@ -72,7 +76,7 @@ const pages: { id: Page; label: string; icon: typeof Boxes }[] = [
   { id: "guide", label: "Инструкция", icon: BookOpen },
 ];
 function pageFromHash(): Page {
-  const value = location.hash.replace(/^#\/?/, "");
+  const value = location.hash.replace(/^#\/?/, "").split("/")[0];
   return [
     "overview",
     "invoices",
@@ -81,6 +85,7 @@ function pageFromHash(): Page {
     "review",
     "settings",
     "guide",
+    "marketing",
   ].includes(value)
     ? (value as Page)
     : "overview";
@@ -809,12 +814,26 @@ function App() {
             )}
           </div>
         </div>
+        <nav className="marketing-main-nav" aria-label="Другие разделы">
+          <a
+            className={page === "marketing" ? "active" : ""}
+            href="#/marketing"
+            aria-current={page === "marketing" ? "page" : undefined}
+          >
+            <ListTodo size={19} />
+            <span>Маркетинг</span>
+          </a>
+        </nav>
       </aside>
       <div className="main-wrap">
         <header className="topbar">
           <span>
             Лаборатория <ChevronRight size={13} />
-            <b>{pages.find((p) => p.id === page)?.label || "Настройки"}</b>
+            <b>
+              {(page === "marketing"
+                ? "Маркетинг"
+                : pages.find((p) => p.id === page)?.label) || "Настройки"}
+            </b>
           </span>
           <div>
             {api.isDemo && <span className="demo-tag">ДЕМО</span>}
@@ -865,64 +884,72 @@ function App() {
               </button>
             </div>
           )}
-          <div className="page-heading">
-            <div>
-              <div className="eyebrow">ЗАКУПКИ ЛАБОРАТОРИИ</div>
-              <h1>
-                {page === "overview"
-                  ? "Обзор закупок"
-                  : pages.find((p) => p.id === page)?.label || "Настройки"}
-              </h1>
-              <p>
-                {
+          {page !== "marketing" && (
+            <div className="page-heading">
+              <div>
+                <div className="eyebrow">ЗАКУПКИ ЛАБОРАТОРИИ</div>
+                <h1>
+                  {page === "overview"
+                    ? "Обзор закупок"
+                    : pages.find((p) => p.id === page)?.label || "Настройки"}
+                </h1>
+                <p>
                   {
-                    overview: "Расходы, счета и материалы — в одном месте.",
-                    invoices: "Все закупки и их текущий статус.",
-                    materials:
-                      "Справочник материалов и история закупочных цен.",
-                    suppliers: "Поставщики лаборатории и объём закупок.",
-                    review: "Проверьте данные перед включением в отчёты.",
-                    settings: "Подключения, данные и журнал изменений.",
-                    guide: "Как загрузить, проверить и учесть счёт.",
-                  }[page]
-                }
-              </p>
+                    {
+                      overview: "Расходы, счета и материалы — в одном месте.",
+                      invoices: "Все закупки и их текущий статус.",
+                      materials:
+                        "Справочник материалов и история закупочных цен.",
+                      suppliers: "Поставщики лаборатории и объём закупок.",
+                      review: "Проверьте данные перед включением в отчёты.",
+                      settings: "Подключения, данные и журнал изменений.",
+                      guide: "Как загрузить, проверить и учесть счёт.",
+                      marketing: "",
+                    }[page]
+                  }
+                </p>
+              </div>
+              <div className="heading-actions">
+                {page === "suppliers" ? (
+                  <button
+                    className="primary"
+                    disabled={!online}
+                    onClick={() => setShowSupplier(true)}
+                  >
+                    <Plus size={17} />
+                    Поставщик
+                  </button>
+                ) : (
+                  page !== "settings" &&
+                  page !== "guide" && (
+                    <>
+                      <button
+                        className="secondary"
+                        disabled={!online}
+                        onClick={() => setEditing(blankInvoice())}
+                      >
+                        <Plus size={17} />
+                        Новый счёт
+                      </button>
+                      <button
+                        className="primary"
+                        disabled={!online}
+                        onClick={() => setShowUpload(true)}
+                      >
+                        <Upload size={17} />
+                        Загрузить счёт
+                      </button>
+                    </>
+                  )
+                )}
+              </div>
             </div>
-            <div className="heading-actions">
-              {page === "suppliers" ? (
-                <button
-                  className="primary"
-                  disabled={!online}
-                  onClick={() => setShowSupplier(true)}
-                >
-                  <Plus size={17} />
-                  Поставщик
-                </button>
-              ) : (
-                page !== "settings" &&
-                page !== "guide" && (
-                  <>
-                    <button
-                      className="secondary"
-                      disabled={!online}
-                      onClick={() => setEditing(blankInvoice())}
-                    >
-                      <Plus size={17} />
-                      Новый счёт
-                    </button>
-                    <button
-                      className="primary"
-                      disabled={!online}
-                      onClick={() => setShowUpload(true)}
-                    >
-                      <Upload size={17} />
-                      Загрузить счёт
-                    </button>
-                  </>
-                )
-              )}
-            </div>
-          </div>
+          )}
+          {page === "marketing" && (
+            <Suspense fallback={<p>Загрузка маркетинга…</p>}>
+              <Marketing />
+            </Suspense>
+          )}
           {(page === "overview" || page === "invoices") && (
             <div className="period-row">
               <div className="tabs">
@@ -1642,6 +1669,16 @@ function App() {
                 )}
               </section>
             </div>
+          )}
+          {api.isDeveloper && (
+            <details className="developer-panel">
+              <summary>Скрытые комментарии</summary>
+              <WorkspaceComments
+                key={location.hash}
+                hidden
+                scope={"site:" + location.hash.replace(/^#\/?/, "")}
+              />
+            </details>
           )}
           <footer className="page-footer">
             <span>Дентум · Учёт закупок</span>
