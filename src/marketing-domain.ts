@@ -8,8 +8,12 @@ export const marketingStatuses = {
   cancelled: "Снято",
 };
 export type MarketingStatus = keyof typeof marketingStatuses;
-export function marketingDueDate(value: string | null): string | null {
+export function marketingDueDate(
+  value: string | null,
+  original?: string | null,
+): string | null {
   if (!value?.trim()) return null;
+  if (value === original) return value;
   const text = value.trim();
   const manual = text.match(/^(\d{2})[. /](\d{2})[. /](\d{4}|\d{2})$/);
   const iso = manual
