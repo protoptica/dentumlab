@@ -20,6 +20,8 @@ test("deadline accepts calendar and Russian manual dates and rejects impossible 
   assert.equal(marketingDueDate("29.02.2028"), "2028-02-29");
   assert.equal(marketingDueLabel("2027-01-15"), "15.01.2027");
   assert.equal(marketingDueDate(""), null);
+  assert.equal(marketingDueDate("2027-01", "2027-01"), "2027-01");
+  assert.throws(() => marketingDueDate("2027-02", "2027-01"), /ДД.ММ.ГГГГ/);
   for (const date of ["31.02.2027", "29.02.2027", "2027-02-30", "15.13.2027"])
     assert.throws(() => marketingDueDate(date), /ДД.ММ.ГГГГ/);
 });

@@ -597,7 +597,10 @@ export default function Marketing() {
                   title: draft.title,
                   description: draft.description,
                   parent_id: draft.parent_id,
-                  due: marketingDueDate(draft.due),
+                  due: marketingDueDate(
+                    draft.due,
+                    data.tasks.find((t) => t.id === draft.id)?.due,
+                  ),
                   assignees: draft.assignees,
                   status: draft.status,
                 });
